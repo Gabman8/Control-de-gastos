@@ -1,75 +1,50 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+import { useMemo } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import BudgetForm from '../../components/BudgetForm';
+import BudgetTracker from '../../components/BudgetTracker';
+import ExpenseList from '../../components/ExpenseList';
+import ExpenseModal from '../../components/ExpenseModal';
+import FilterByCategory from '../../components/FilterByCategory';
+import { UseBudget } from '../../hooks/UseBudget';
 
 export default function HomeScreen() {
+  const { state, rehydrated } = UseBudget();
+  const hasBudget = useMemo(() => state.budget > 0, [state.budget]);
+
+  if (!rehydrated) {
+    return (
+      <SafeAreaView className="flex-1 items-center justify-center bg-slate-50">
+        <Text className="text-base font-medium text-slate-500">Preparando tu espacio…</Text>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <SafeAreaView className="flex-1 bg-slate-50" edges={['top']}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 36 }} keyboardShouldPersistTaps="handled">
+        <View className="mb-6 mt-2">
+          <Text className="text-sm font-bold uppercase tracking-widest text-blue-600">Control de gastos</Text>
+          <Text className="mt-2 text-3xl font-black text-slate-900">Tu mes, bajo control</Text>
+          <Text className="mt-2 text-base leading-6 text-slate-500">Planifica con calma. Cada pequeño registro cuenta.</Text>
+        </View>
+
+        <View className="rounded-3xl border border-slate-100 bg-white p-5 shadow-sm">
+          {hasBudget ? <BudgetTracker /> : <BudgetForm />}
+        </View>
+
+        {hasBudget && (
+          <View className="mt-7">
+            <View className="mb-4">
+              <Text className="text-xl font-extrabold text-slate-900">Movimientos</Text>
+              <Text className="mt-1 text-sm text-slate-500">Consulta y organiza tus gastos recientes.</Text>
+            </View>
+            <FilterByCategory />
+            <ExpenseList />
+            <ExpenseModal />
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
